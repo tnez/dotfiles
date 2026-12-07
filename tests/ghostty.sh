@@ -59,6 +59,9 @@ with tempfile.TemporaryDirectory(prefix='dotfiles-ghostty-') as temp:
         'window-decoration = false',
         'window-padding-x = 0',
         'window-padding-y = 0',
+        "initial-command = shell:/bin/zsh -lc '"
+        '"${XDG_CONFIG_HOME:-$HOME/.config}/tmux/agent-popup" '
+        "--startup || exec /bin/zsh -i'",
     ]
     stow('--stow')
     stow('--restow')

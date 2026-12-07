@@ -2,6 +2,16 @@ Feature: A shared Pi concierge in tmux
   The concierge sits above project-specific sessions and agents.
   Its conversation persists until I choose to start a new one.
 
+  Scenario: Open Ghostty into the startup sessions
+    Given no tmux server is running
+    When I open Ghostty
+    Then the first terminal opens a tmux session named HOME in my home directory
+    And Pi starts in the background in a session named SCOUT
+    And no popup opens until I summon it
+    When I relaunch Ghostty while the same tmux server is running
+    Then the first terminal reuses HOME and the same Pi process
+    And new terminals in the same Ghostty launch use the ordinary shell
+
   Scenario: Summon and hide the concierge
     Given I am using any normal tmux session
     When I press prefix followed by a

@@ -6,9 +6,11 @@ import os
 from pathlib import Path
 import pty
 import re
+import shlex
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import termios
 import threading
@@ -68,9 +70,10 @@ with tempfile.TemporaryDirectory(prefix='agent-popup-') as directory:
     helper = config / 'agent-popup'
     helper.write_text('unmanaged helper\n')
     env = {k: v for k, v in os.environ.items()
-           if k not in ('TMUX', 'TMUX_PANE', 'XDG_CONFIG_HOME',
+           if k not in ('TMUX', 'TMUX_PANE', 'XDG_CONFIG_HOME', 'ZDOTDIR',
                         'XDG_STATE_HOME', 'PI_CODING_AGENT_DIR')}
-    env.update(HOME=str(home), SHELL='/bin/sh', TERM='xterm-256color')
+    env.update(HOME=str(home), SHELL='/bin/sh', TERM='xterm-256color',
+               TMUX_TMPDIR=str(temp))
     if custom_xdg:
         env['XDG_CONFIG_HOME'] = str(config_home)
     elif os.environ.get('TMUX_TEST_XDG') == 'empty':
@@ -138,8 +141,19 @@ for line in sys.stdin:
     fake.chmod(0o755)
     # No system Pi fallback, even on hosts that install Pi into /usr/bin.
     env['PATH'] = str(bin_dir)
-    socket = str(temp / 'tmux')
-    target = 'dotfiles-agent'
+    socket = str(temp / f'tmux-{os.getuid()}' / 'default')
+    target = 'SCOUT'
+    startup = [str(helper), '--startup']
+    if sys.platform == 'darwin':
+        # Reproduce Ghostty's macOS shell wrapper without opening the app.
+        (home / '.zprofile').write_text(
+            f'export PATH={shlex.quote(str(bin_dir))}\n')
+        ghostty = ROOT / 'ghostty/dot-config/ghostty/config'
+        command, = [line.partition('shell:')[2]
+                    for line in ghostty.read_text().splitlines()
+                    if line.startswith('initial-command = shell:')]
+        startup = ['/bin/bash', '--noprofile', '--norc', '-c',
+                   f'exec -l {command}']
     clients = []
     helpers = []
     terminal_output = bytearray()
@@ -161,13 +175,15 @@ for line in sys.stdin:
         return sorted(tmux('list-clients', '-t', target, '-F',
                            '#{client_width}x#{client_height}').splitlines())
 
-    def attach(session, width=160):
+    def attach(session, width=160, command=None):
         master, slave = pty.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ,
                     struct.pack('HHHH', 40, width, 0, 0))
-        process = subprocess.Popen(
-            [str(bin_dir / 'tmux'), '-S', socket, 'attach', '-t', session],
-            env=env, stdin=slave, stdout=slave, stderr=slave)
+        if command is None:
+            command = [str(bin_dir / 'tmux'), '-S', socket, 'attach',
+                       '-t', session]
+        process = subprocess.Popen(command, env=env, stdin=slave,
+                                   stdout=slave, stderr=slave)
         clients.append((process, master, slave))
 
         def drain():
@@ -180,17 +196,44 @@ for line in sys.stdin:
 
         threading.Thread(target=drain, daemon=True).start()
         tty = os.ttyname(slave)
-        wait_for(lambda: tty in tmux('list-clients', '-F', '#{client_name}'),
-                 'outer client attaches')
+
+        def client_ready():
+            result = subprocess.run(
+                [str(bin_dir / 'tmux'), '-S', socket, 'list-clients', '-F',
+                 '#{client_name}|#{session_name}'], env=env,
+                capture_output=True, text=True, timeout=5)
+            return f'{tty}|{session}' in result.stdout.splitlines()
+
+        wait_for(client_ready, f'outer client attaches to {session}')
         return master, tty
 
     def press(master, text):
         os.write(master, text)
 
     try:
+        # No -f or existing server: Ghostty's launcher ensures HOME and SCOUT.
+        _, home_client = attach('HOME', command=startup)
+        wait_for(lambda: len(records('launches.jsonl')) == 1,
+                 'startup warms Pi')
+        assert tmux('list-sessions', '-F', '#{session_name}') == 'HOME\nSCOUT'
+        assert not attached()  # Starting Ghostty does not show the popup.
+        assert tmux('display-message', '-p', '-t', 'HOME:',
+                    '#{pane_current_path}') == str(home.resolve())
+        assert not tmux('show-options', '-qv', '-t', target,
+                        '@dotfiles-agent-origin')
+        home_identity = tmux('display-message', '-p', '-t', 'HOME:',
+                             '#{session_id}|#{pane_id}|#{pane_pid}')
+        _, second_home_client = attach('HOME', command=startup)
+        assert tmux('display-message', '-p', '-t', 'HOME:',
+                    '#{session_id}|#{pane_id}|#{pane_pid}') == home_identity
+        assert len(records('launches.jsonl')) == 1
+        for tty in (home_client, second_home_client):
+            tmux('detach-client', '-t', tty)
+        print('ok - startup attaches HOME and warms one SCOUT; '
+              'reopening reuses both without opening a popup')
+
         project = home / 'project with spaces; $(touch SHOULD-NOT-EXIST)'
         project.mkdir()
-        # No -f: load the stowed XDG entrypoint through native discovery.
         pane = tmux('new-session', '-d', '-P',
                     '-F', '#{pane_id}', '-s', 'first', '-c', str(project),
                     'sleep', '120')
@@ -209,7 +252,9 @@ for line in sys.stdin:
         wait_for(lambda: tmux('show-options', '-gqv', 'prefix') == 'C-Space',
                  'prefix q reloads the discovered XDG config')
         assert tmux('display-message', '-p', '#{pid}|#{pane_id}') == before
-        assert tmux('list-sessions', '-F', '#{session_name}') == 'first'
+        assert tmux('list-sessions', '-F', '#{session_name}') == \
+            'HOME\nSCOUT\nfirst'
+        assert len(records('launches.jsonl')) == 1
         print('ok - native XDG discovery and real reload preserve the pane')
         # Scout must not inherit host popup backgrounds or change their values.
         popup_styles = {
@@ -219,9 +264,8 @@ for line in sys.stdin:
         for option, value in popup_styles.items():
             tmux('set-option', '-g', option, value)
         press(master, b'\x02a')
-        wait_for(lambda: len(records('launches.jsonl')) == 1,
-                 'prefix a launches Pi')
-        wait_for(lambda: attached(), 'popup client attaches')
+        wait_for(lambda: attached(), 'prefix a shows the prewarmed Pi')
+        assert len(records('launches.jsonl')) == 1
         title = b'Scout | prefix+a: hide | /new: reset'
         wait_for(lambda: title in terminal_output,
                  'Scout popup title is rendered')
@@ -248,7 +292,7 @@ for line in sys.stdin:
         assert args[0:2] == ['--continue', '--session-dir']
         assert '/tmux-agent/' in args[2]
         assert args[3] == '--append-system-prompt'
-        assert '@dotfiles-agent-origin' in args[4]
+        assert "'=SCOUT' @dotfiles-agent-origin" in args[4]
         assert len(args) == 5  # No initial user turn or forced model/trust.
         assert tmux('show-options', '-v', '-t', target, 'status') == 'off'
         assert tmux('show-options', '-v', '-t', target,
@@ -293,6 +337,10 @@ for line in sys.stdin:
         origin = tmux('show-options', '-qv', '-t', target,
                       '@dotfiles-agent-origin')
         assert f'Pane: {other_pane}' in origin and 'Session: second ' in origin
+        subprocess.run([str(helper), '--warm', socket], env=env, check=True,
+                       timeout=5)
+        assert tmux('show-options', '-qv', '-t', target,
+                    '@dotfiles-agent-origin') == origin
         assert tmux('display-message', '-p', '-t', target,
                     '#{pane_id}') == agent_pane
         assert len(records('launches.jsonl')) == 1
@@ -361,10 +409,42 @@ for line in sys.stdin:
         stow('--restow')
         print('ok - direct helper execution needs no home-directory link')
 
+        # A live legacy session keeps both its name and its running process.
+        tmux('kill-session', '-t', target)
+        legacy = 'dotfiles-agent'
+        legacy_pane = tmux('new-session', '-d', '-P', '-F', '#{pane_id}',
+                           '-s', legacy, 'sleep', '120')
+        tmux('set-option', '-t', legacy, '@dotfiles-agent-popup', '1')
+        legacy_pid = tmux('display-message', '-p', '-t', legacy_pane,
+                          '#{pane_pid}')
+        subprocess.run([str(helper), '--warm', socket], env=env, check=True,
+                       timeout=5)
+        press(master, b'\x02a')
+        wait_for(lambda: tmux('list-clients', '-t', legacy),
+                 'summon attaches to the owned legacy session')
+        assert tmux('display-message', '-p', '-t', legacy,
+                    '#{pane_id}|#{pane_pid}') == f'{legacy_pane}|{legacy_pid}'
+        assert target not in tmux('list-sessions', '-F',
+                                  '#{session_name}').splitlines()
+        assert len(records('launches.jsonl')) == 3
+        press(master, b'\x02a')
+        wait_for(lambda: not tmux('list-clients', '-t', legacy),
+                 'legacy popup hides normally')
+        tmux('kill-session', '-t', legacy)
+        press(master, b'\x02a')
+        wait_for(lambda: len(records('launches.jsonl')) == 4,
+                 'the next launch after legacy exit uses SCOUT')
+        wait_for(lambda: attached(), 'new-name Scout attaches')
+        assert records('launches.jsonl')[3]['args'][2] == args[2]
+        press(master, b'\x02a')
+        wait_for(lambda: not attached(), 'new-name Scout hides')
+        print('ok - owned legacy session survives upgrade; '
+              'next launch uses SCOUT and the same history')
+
         # A reserved-name collision must not adopt/modify another session.
         tmux('kill-session', '-t', target)
         collision = tmux('new-session', '-d', '-P', '-F', '#{pane_id}',
-                         '-s', 'dotfiles-agent', 'sleep', '120')
+                         '-s', target, 'sleep', '120')
         result = subprocess.run([str(helper), socket, client, other_pane],
                                 env=env, capture_output=True, text=True,
                                 timeout=5)
@@ -383,7 +463,12 @@ for line in sys.stdin:
                                 env=env, capture_output=True, text=True,
                                 timeout=5)
         assert result.returncode == 1 and 'pi is unavailable' in result.stderr
-        assert tmux('list-sessions', '-F', '#{session_name}') == 'first\nsecond'
+        _, home_client = attach('HOME', command=startup)
+        assert tmux('display-message', '-p', '-t', 'HOME:',
+                    '#{session_id}|#{pane_id}|#{pane_pid}') == home_identity
+        tmux('detach-client', '-t', home_client)
+        assert tmux('list-sessions', '-F', '#{session_name}') == \
+            'HOME\nfirst\nsecond'
         # Failure must release the creation lock.
         tmux('wait-for', '-L', 'dotfiles-agent-popup')
         tmux('wait-for', '-U', 'dotfiles-agent-popup')

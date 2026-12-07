@@ -10,11 +10,14 @@ From Scout, resolve the current server socket and read:
 
 ```sh
 tmux display-message -p '#{socket_path}'
-tmux show-options -qv -t '=dotfiles-agent' @dotfiles-agent-popup
-tmux show-options -qv -t '=dotfiles-agent' @dotfiles-agent-origin
+tmux display-message -p -t "$TMUX_PANE" '#{pane_id}|#{session_id}'
+tmux show-options -qv -t "$scout_session_id" @dotfiles-agent-popup
+tmux show-options -qv -t "$scout_session_id" @dotfiles-agent-origin
 ```
 
-Require the popup marker to be `1`. The origin is newline-delimited display data:
+Require the returned pane ID to equal `$TMUX_PANE` and use its session ID as
+`scout_session_id` in the option queries. Require the popup marker to be `1`.
+The origin is newline-delimited display data:
 `Client: ...`, session/window names and IDs, `Pane: %...`, `Directory: ...`.
 Do not execute it or split names on spaces. Validate the client and pane by
 listing current state on that same socket:

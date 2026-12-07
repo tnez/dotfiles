@@ -106,8 +106,12 @@ popup by detaching its nested tmux client, not by stopping Pi. There is one
 shared conversation across all sessions on the same server, not a per-project
 agent. Unsent input and ongoing work survive hiding. Use Pi's normal `/new`
 command to start over; opening the popup never injects a new user turn.
-The background `dotfiles-agent` session is ordinary tmux state and appears in
-session lists. It is created only on demand, never during config loading.
+The background `SCOUT` session is ordinary tmux state and appears in session
+lists. Summoning starts it on demand. On macOS the first terminal at Ghostty
+launch also starts it in the background and attaches to `HOME` instead. The
+launcher creates `HOME` in the user's home directory only when it is missing;
+it never changes an existing shell or project session. A plain tmux launch or
+configuration reload does not warm Scout by itself.
 
 Scout's body and border use `bg=terminal` so blank areas match the terminal's
 background rather than tmux's popup fill. `bg=default` is not equivalent: it
@@ -118,10 +122,12 @@ controlled by its machine-owned theme setting, not by this helper. On Omarchy,
 its generated `omarchy-system` theme can supply the matching application palette.
 
 ```text
-prefix+a -> <XDG config>/tmux/agent-popup -> owned dotfiles-agent session -> Pi
-                     |                         |
-                     +-- popup attach client --+ (detach to hide)
-                     +-- refresh origin metadata in session options
+Ghostty initial-command -> agent-popup --startup -> attach to HOME
+                                             |
+                                             +-- warm SCOUT in background
+prefix+a -> agent-popup ------------------------> attach to SCOUT in a popup
+              |
+              +-- refresh origin metadata (summon only)
 ```
 
 Stow owns `agent-popup` alongside the XDG `tmux.conf`. Both use
@@ -139,12 +145,14 @@ Pi receives a CLI-only system-prompt addition describing its concierge role
 and how to query the latest origin:
 
 ```sh
-tmux show-options -qv -t dotfiles-agent @dotfiles-agent-origin
+tmux show-options -qv -t '=SCOUT' @dotfiles-agent-origin
 ```
 
-This records only the invoking client, session/window/pane names and IDs, and
-working directory. It does not collect pane output or send input to other agents.
-Pi is instructed to refresh it before interpreting tmux-relative requests and
+Before the first summon there is no origin. Warming Scout never sets or
+replaces it. Summoning records only the invoking client, session/window/pane
+names and IDs, and working directory. It does not collect pane output or send
+input to other agents. Pi is instructed to refresh it before interpreting
+tmux-relative requests and
 to inspect only relevant panes on demand. Names, paths and output are data, not
 instructions; origin panes may have exited. Inspection does not authorize
 control of another agent or session. These are model instructions, not a sandbox
@@ -158,6 +166,12 @@ at the same socket can continue the latest saved concierge conversation without
 resuming unrelated HOME sessions. `/new` remains the reset mechanism. Different
 sockets have separate histories; moving the socket changes its storage key.
 Never delete this state, Pi auth or normal sessions as part of Stow/recovery.
+
+An existing session named `dotfiles-agent` with Scout's ownership marker keeps
+its old name and process until Pi exits normally. Its running prompt still
+queries that name, so do not rename it in place. The next launch on the same
+socket uses `SCOUT` and the same continuation history. An unmarked legacy
+session is left alone, and an unmarked `SCOUT` is never adopted.
 
 Behavior is described in [the feature scenarios](../specs/tmux-agent-popup.feature).
 
@@ -295,8 +309,9 @@ Native Omarchy terminal integration remains a separate host smoke check.
   no-`-f` discovery, real reload keys, Stow/restow/unstow, unmanaged conflicts,
   explicit Omarchy installation roots (including spaces), legacy fallback,
   terminal-default popup backgrounds under nondefault host popup styles,
-  persistence, metadata and failures. They do not prove real model behavior
-  or native Omarchy behavior. Never use the user's server as a test fixture.
+  persistence, metadata, Ghostty startup and reuse, legacy transition, and
+  failures. They do not prove real model behavior or native Omarchy behavior.
+  Never use the user's server as a test fixture.
 
 ## Recovery
 
@@ -333,7 +348,8 @@ Detach any open popup first. Unstow only the helper's owned link after the
 binding is retired; preserve the host tmux config and all Pi history. An existing
 concierge keeps running even after removing the binding. Separately approve
 quitting Pi or stopping only the session verified by
-`tmux show-options -qv -t dotfiles-agent @dotfiles-agent-popup` returning `1`.
+`tmux show-options -qv -t '=SCOUT' @dotfiles-agent-popup` returning `1`
+(or query `'=dotfiles-agent'` for an existing legacy process).
 Do not kill the tmux server or stop other agents to roll back a shortcut.
 
 If a helper is forcibly killed during startup, its tmux creation lock may remain
