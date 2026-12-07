@@ -157,10 +157,14 @@ for line in sys.stdin:
     def attached():
         return tmux('list-clients', '-t', target, '-F', '#{client_name}')
 
-    def attach(session):
+    def popup_sizes():
+        return sorted(tmux('list-clients', '-t', target, '-F',
+                           '#{client_width}x#{client_height}').splitlines())
+
+    def attach(session, width=160):
         master, slave = pty.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ,
-                    struct.pack('HHHH', 40, 160, 0, 0))
+                    struct.pack('HHHH', 40, width, 0, 0))
         process = subprocess.Popen(
             [str(bin_dir / 'tmux'), '-S', socket, 'attach', '-t', session],
             env=env, stdin=slave, stdout=slave, stderr=slave)
@@ -298,10 +302,16 @@ for line in sys.stdin:
         print('ok - shared across sessions; '
               'fresh origin and /new input forwarding')
 
-        other_master, other_client = attach('first')
+        other_master, other_client = attach('first', width=100)
         press(other_master, b'\x02a')
         wait_for(lambda: len(attached().splitlines()) == 2,
                  'second outer client opens the same Pi session')
+        # Each popup uses its own outer client dimensions. Borders take two
+        # cells: 120x34 on the wide client, 85x34 on the narrow one.
+        sizes = popup_sizes()
+        assert sizes == ['118x32', '83x32'], sizes
+        print('ok - popup width caps at 120, scales on narrow clients; '
+              'height stays at 85%')
         assert len(records('launches.jsonl')) == 1
         origin = tmux('show-options', '-qv', '-t', target,
                       '@dotfiles-agent-origin')

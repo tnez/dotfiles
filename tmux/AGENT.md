@@ -98,7 +98,9 @@ sets no forced shell or PATH and adds no clipboard commands.
 
 ## Shared Pi concierge
 
-`prefix+a` opens **Scout**, a centered 85% popup running Pi. Its title is
+`prefix+a` opens **Scout**, a centered popup running Pi. It uses 85% of the
+invoking terminal's height and width, with width capped at 120 columns
+(including the border). Its title is
 `Scout | prefix+a: hide | /new: reset`. Inside it, the same binding hides the
 popup by detaching its nested tmux client, not by stopping Pi. There is one
 shared conversation across all sessions on the same server, not a per-project
@@ -305,6 +307,10 @@ source lines does not unbind existing servers. Restore only the previous
 `history-limit` after reviewing its impact: lowering the limit can discard
 scrollback on current tmux. Do not restart sessions or clear history as rollback.
 Omarchy's native bindings and history settings are unaffected by this port.
+
+To undo the popup width cap, restore `-w 85%` in `agent-popup` and remove
+its width calculation. The next summon uses the restored width; no server
+reload or Pi restart is needed.
 
 To undo only the popup-background preference, remove the helper's `-s` and `-S`
 background flags. The next summon will inherit the host popup body/border

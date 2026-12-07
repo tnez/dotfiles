@@ -6,6 +6,8 @@ Feature: A shared Pi concierge in tmux
     Given I am using any normal tmux session
     When I press prefix followed by a
     Then Pi appears in a centered floating popup titled Scout
+    And the popup is 85% of the invoking terminal's width, up to 120 columns
+    And the popup is 85% of the invoking terminal's height
     When I press prefix followed by a inside the popup
     Then the popup closes without stopping Pi or interrupting its work
     And my original tmux session and pane remain selected
