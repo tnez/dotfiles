@@ -1,5 +1,12 @@
 local zen_markdown_conceallevel
 
+-- A nested tmux or Herdr keeps its existing navigation behavior.
+local in_rex = vim.env.REX_BLOCK and not vim.env.TMUX and not vim.env.HERDR_PANE_ID
+
+local function focus_rex_at_edge(ctx)
+  vim.fn.system({ "rex", "--autostart=false", "focus", "-s", vim.env.REX_BLOCK, ctx.direction })
+end
+
 local function move_or_focus_herdr(wincmd, direction)
   local previous_window = vim.api.nvim_get_current_win()
 
@@ -100,8 +107,8 @@ return {
     "mrjones2014/smart-splits.nvim",
     lazy = false,
     opts = {
-      at_edge = "wrap",
-      multiplexer_integration = "tmux",
+      at_edge = in_rex and focus_rex_at_edge or "wrap",
+      multiplexer_integration = not in_rex and "tmux" or false,
     },
     keys = {
       {

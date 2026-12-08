@@ -20,6 +20,11 @@ configuration activated with GNU Stow on `darwin` hosts.
 - Install or update application binaries through the platform provider; on
   macOS, the declared provider inventory is `brew/Brewfile`.
 
+In a native Rex pane, smart-splits hands normal-mode navigation at an editor
+edge back to Rex. Nested tmux and Herdr keep their own navigation. See the
+[Rex keys](../rex/AGENT.md#keys) and run `python3 tests/rex-navigation.py`
+with Rex, Neovim and smart-splits installed to check the handoff.
+
 ## Review workflow and verification
 
 See `README.md` for Diffview keys, the explicit three-dot PR range, portable
