@@ -8,8 +8,9 @@ stow standard
 
 ## Desired state
 
-The files in this directory are the source of truth for the `bun`
-configuration activated with GNU Stow on `darwin` hosts.
+This component owns only `bunfig.toml`, the Bun CLI configuration activated
+with GNU Stow on `darwin` hosts. It does not own the Bun runtime or its
+version.
 
 ## Operations
 
@@ -17,8 +18,10 @@ configuration activated with GNU Stow on `darwin` hosts.
   primary checkout after reviewing `dotfiles plan`.
 - Check declaration, target, and link health with `dotfiles doctor` and
   `dotfiles plan`.
-- Install or update application binaries through the platform provider; on
-  macOS, the declared provider inventory is `brew/Brewfile`.
+- Manage the Bun runtime with mise. Declare project-specific versions in
+  each project's `mise.toml`; keep the chosen global runtime version in
+  machine-local mise configuration. Do not add Bun or `oven-sh/bun` to the
+  shared `brew/Brewfile` or add a shared global runtime version manifest.
 
 ## Agent guidance
 
