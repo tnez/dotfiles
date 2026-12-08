@@ -26,6 +26,15 @@ rex.bind('ctrl+space>down', 'pane.focus.down')
 rex.bind('ctrl+space>up', 'pane.focus.up')
 rex.bind('ctrl+space>right', 'pane.focus.right')
 
+-- Keep resize keystrokes out of the foreground terminal until Escape.
+rex.mode('resize', { exclusive = true })
+rex.bind('ctrl+space>e', 'client.mode.enter', { name = 'resize' })
+rex.bind('resize/h', 'pane.resize', { direction = 'left' })
+rex.bind('resize/j', 'pane.resize', { direction = 'down' })
+rex.bind('resize/k', 'pane.resize', { direction = 'up' })
+rex.bind('resize/l', 'pane.resize', { direction = 'right' })
+rex.bind('resize/escape', 'client.mode.exit')
+
 -- A tmux window corresponds to a Rex tab, not a macOS window.
 rex.bind('ctrl+space>c', 'client.tab.new')
 rex.bind('ctrl+space>n', 'client.tab.next')

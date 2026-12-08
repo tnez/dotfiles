@@ -20,6 +20,7 @@ Press **Ctrl-Space**, release, then press:
 | `-` / `/` | Split below / to the right |
 | Arrow | Focus the neighboring Rex pane |
 | `z` | Zoom or unzoom the pane |
+| `e` | Enter resize mode: `h/j/k/l` move the Rex divider left/down/up/right; Esc exits |
 | `v` | Enter Rex copy mode (also Cmd-Shift-C) |
 | `c` / `n` / `r` | New tab / next tab / rename tab |
 | `s` | Open the Rex session picker |
@@ -34,6 +35,9 @@ local Neovim normal-mode split, smart-splits moves within the editor first,
 then hands off to Rex at an edge. Inside tmux, tmux keeps that role; over
 plain SSH the remote application owns the keys. Prefix + arrow always moves
 between Rex panes. Option-H/J/K/L are unchanged.
+
+Resize mode acts on the outer Rex split, even when Neovim is focused. Use
+`h/j/k/l` repeatedly without the prefix. Other typing is ignored until Esc.
 
 In copy mode, move with `h/j/k/l` or search with `/`. Press `v` to start a
 character selection (`V` for lines), extend it, and press `y` to copy to the
