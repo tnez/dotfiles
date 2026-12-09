@@ -10,7 +10,7 @@ import stat
 import subprocess
 import sys
 
-SKILLS = ('start-work', 'clean-up-work')
+SKILLS = ('start-work', 'clean-up-work', 'check-upstream-updates')
 
 
 class Conflict(Exception):

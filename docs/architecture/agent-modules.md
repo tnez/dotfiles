@@ -105,14 +105,14 @@ commands fail closed so installed hooks cannot recreate links. No replacement
 background hooks or general configuration framework are introduced. See
 `docs/runbooks/agent-config.md` for ownership, migration, safety and recovery.
 
-Two activity skills have separate, explicit ownership and delivery:
+Three shared skills have separate, explicit ownership and delivery:
 
 ```text
-agents/skills/{start-work,clean-up-work}
+agents/skills/{start-work,clean-up-work,check-upstream-updates}
                     ↓ agent-skills plan / approved apply
 ~/.agents/skills/<name> leaf directory links → compatible agent discovery
-                    ↓ skill-guided native Git/tmux operations
-Activity clone + development session / preservation-checked approved cleanup
+                    ↓ skill-guided Git/tmux or upstream-check workflow
+Activity clone/session, approved cleanup, or bounded repository update
 ```
 
 `./agent-skills` does not alter settings, install packages, or run from lifecycle

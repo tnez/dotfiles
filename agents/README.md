@@ -1,10 +1,11 @@
 # Shared agent instructions and activity skills
 
 `AGENTS.md` is materialized as regular files by
-[`agent-config`](../docs/runbooks/agent-config.md). The two skills below are a
+[`agent-config`](../docs/runbooks/agent-config.md). The three skills below are a
 separate, deliberately small exception to the earlier personal-workflow cleanup.
-They use ordinary Git/tmux commands, not a checkout manager, project bootstrap
-framework, or background service.
+The activity skills use ordinary Git/tmux commands; the update-check skill uses
+Git and optionally the GitHub CLI. None requires a checkout manager, project
+bootstrap framework, or background service.
 
 ## Use
 
@@ -18,12 +19,19 @@ framework, or background service.
   work, ignored files, refs/stashes and processes; verify preservation; propose
   exact removals and obtain approval. Uncertain/unpreserved state means retain,
   not push or discard automatically. Closing a session does not delete its clone.
+- **check-upstream-updates:** “Check recent merges on owner/repo and update
+  locally if needed.” Match named repositories by their remotes using bounded
+  path discovery, report relevant upstream changes, and distinguish a clean
+  repository fast-forward from machine-configuration changes. Configuration
+  writes follow their own runbooks and approval gates; this skill does not
+  reconcile unrelated dotfiles or other hosts.
 
 Sources are `skills/<name>/SKILL.md` with self-contained `references/` resources.
 Pi discovers installed `~/.agents/skills/<name>/SKILL.md`; other compatible
 agents can use the same location. Force explicit routing in Pi with
-`/skill:start-work` or `/skill:clean-up-work`. Skills are model instructions,
-not enforcement or a sandbox. Behavior is specified in
+`/skill:start-work`, `/skill:clean-up-work`, or
+`/skill:check-upstream-updates`. Skills are model instructions, not enforcement
+or a sandbox. Activity behavior is specified in
 [`work-sessions.feature`](../specs/work-sessions.feature).
 
 ## Install or check on macOS and Omarchy
@@ -51,11 +59,12 @@ folders, use:
 ./agent-skills check
 ```
 
-This links only `start-work` and `clean-up-work` directories into
+This links only the three declared skill directories into
 `~/.agents/skills/`, creating missing `.agents`/`skills` parents as ordinary
-private directories. Existing directories/files/foreign links at either skill
-name and redirected parents are conflicts, not adopted or overwritten. Dottie,
-Omarchy skills, Pi settings/auth/history and all other entries are untouched.
+private directories. Existing directories/files/foreign links at any managed
+skill name and redirected parents are conflicts, not adopted or overwritten.
+Dottie, other Omarchy skills, Pi settings/auth/history and all other entries are
+untouched.
 The generated links use absolute paths to this canonical checkout. No second
 copy/link under `~/.pi/agent/skills` is needed.
 
@@ -88,10 +97,10 @@ work. Re-plan, inspect exactly what exists, and resume only after resolving the
 reported decision. There are no replaced-file backups because it never replaces
 existing entries.
 
-For approved uninstall/recovery, inspect both leaf links with `readlink`, require
-each target to exactly equal this checkout's `agents/skills/<name>` path, and
-unlink only those verified leaf links. Leave the shared parent folders and all
-other skills untouched. Do not recursively delete `.agents`, follow skill links
+For approved uninstall/recovery, inspect each managed leaf link with `readlink`,
+require each target to exactly equal this checkout's
+`agents/skills/<name>` path, and unlink only those verified leaf links. Leave
+the shared parent folders and all other skills untouched. Do not recursively delete `.agents`, follow skill links
 while removing, or modify their source packages to uninstall them. Reload Pi
 afterward; an already-loaded instruction remains in its current conversation.
 A new session is the reliable way to stop relying on previously loaded guidance.

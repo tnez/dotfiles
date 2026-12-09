@@ -292,10 +292,11 @@ class WorkSessionCommands(unittest.TestCase):
         self.assertIn(scout, tm('list-sessions', '-F', '#{session_id}'))
 
     @unittest.skipUnless(shutil.which('pi'), 'BLOCKED: Pi unavailable')
-    def test_native_pi_discovers_both_user_skills_without_model_request(self):
+    def test_native_pi_discovers_all_user_skills_without_model_request(self):
         skills = self.home / '.agents/skills'
         skills.mkdir(parents=True)
-        for name in ('start-work', 'clean-up-work'):
+        for name in ('start-work', 'clean-up-work',
+                     'check-upstream-updates'):
             (skills / name).symlink_to(ROOT / 'agents/skills' / name)
         # No credentials, live home resources, model prompt, or enabled tools.
         env = {'HOME': str(self.home), 'PATH': os.environ['PATH'],
@@ -313,15 +314,19 @@ class WorkSessionCommands(unittest.TestCase):
         self.assertTrue(response['success'])
         commands = response['data']['commands']
         self.assertEqual({c['name'] for c in commands},
-                         {'skill:start-work', 'skill:clean-up-work'})
+                         {'skill:start-work', 'skill:clean-up-work',
+                          'skill:check-upstream-updates'})
         for command in commands:
             self.assertEqual(command['source'], 'skill')
             self.assertEqual(command['sourceInfo']['scope'], 'user')
             self.assertEqual(command['sourceInfo']['source'], 'auto')
-        self.assertEqual(result.stderr, '')
+        # Isolated HOME intentionally has no provider credentials; Pi may emit
+        # a non-fatal model-availability warning while still discovering skills.
+        self.assertNotIn('skill', result.stderr.lower())
 
     def test_skill_resource_paths_and_names(self):
-        for name in ('start-work', 'clean-up-work'):
+        for name in ('start-work', 'clean-up-work',
+                     'check-upstream-updates'):
             source = ROOT / 'agents/skills' / name / 'SKILL.md'
             text = source.read_text()
             self.assertTrue(text.startswith('---\n'))
