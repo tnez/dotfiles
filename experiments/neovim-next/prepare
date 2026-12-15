@@ -1,0 +1,39 @@
+#!/bin/bash
+# Provision a fresh, disposable profile from explicitly supplied inputs.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")"
+if [[ $(uname -sm) != 'Darwin arm64' ]]; then
+  echo 'Requires macOS Apple Silicon.' >&2
+  exit 1
+fi
+if [[ -e .local || -L .local ]]; then
+  echo 'Refusing to replace .local (may contain a draft).' >&2
+  exit 1
+fi
+
+archive=${1:-inputs/nvim-macos-arm64.tar.gz}
+plugins=${2:-inputs}
+digest=e7370c530d093f0e3091fb49a0251f541bfa2dcadc09f39acc78521e0f011c47
+actual=$(shasum -a 256 < "$archive")
+if [[ ${actual%% *} != "$digest" ]]; then
+  echo 'Expected the pinned Neovim 0.13.0 macOS arm64 archive.' >&2
+  exit 1
+fi
+
+temp=$(mktemp -d .prepare.XXXXXXXX)
+trap 'rm -rf "$temp"' EXIT
+tar -xzf "$archive" -C "$temp"
+export GIT_NO_LAZY_FETCH=1
+while read -r name revision paths; do
+  target="$temp/data/nvim-next/site/pack/next/start/$name"
+  mkdir -p "$target"
+  read -ra files <<< "$paths"
+  git -C "$plugins/$name" archive "$revision" -- "${files[@]}" |
+    tar -xf - -C "$target"
+done < plugins.lock
+
+mkdir "$temp/home" "$temp/workspace"
+cp examples/draft.md "$temp/workspace/"
+mkdir .local
+mv "$temp"/* .local/

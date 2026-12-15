@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+umask 077
+lab=$(CDPATH='' cd -P "$(dirname "$0")" && pwd)
+state="$lab/.local"
+if [ ! -x "$state/nvim-macos-arm64/bin/nvim" ]; then
+  echo 'Prepare the experimental profile first (see README.md).' >&2
+  exit 1
+fi
+cd "$state/workspace"
+
+# Do not inherit another Neovim's server, runtime or XDG directories.
+exec env -i HOME="$state/home" PATH=/usr/bin:/bin \
+  TERM="${TERM:-xterm-256color}" COLORTERM="${COLORTERM:-}" \
+  LANG="${LANG:-en_US.UTF-8}" NVIM_APPNAME=nvim-next \
+  XDG_CONFIG_HOME="$lab/config" XDG_CONFIG_DIRS="$state/home/config" \
+  XDG_DATA_HOME="$state/data" XDG_DATA_DIRS="$state/home/data" \
+  "$state/nvim-macos-arm64/bin/nvim" -i NONE "$@" -- draft.md

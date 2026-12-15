@@ -1,0 +1,22 @@
+#!/bin/bash
+# Exercise the launcher in a fresh copy, never against a working draft.
+set -euo pipefail
+cd "$(dirname "$0")"
+archive=${1:-$PWD/inputs/nvim-macos-arm64.tar.gz}
+plugins=${2:-$PWD/inputs}
+temp=$(mktemp -d)
+trap 'rm -rf "$temp"' EXIT
+cp -R prepare run plugins.lock config examples tests "$temp/"
+(
+  cd "$temp"
+  unset REX_SERVER REX_BLOCK
+  if ./run --version 2>/dev/null; then exit 1; fi
+  if ./prepare plugins.lock "$plugins" 2>/dev/null; then exit 1; fi
+  test ! -e .local
+  ./prepare "$archive" "$plugins"
+  printf '\nTest only.\n' >> .local/workspace/draft.md
+  if ./prepare "$archive" "$plugins" 2>/dev/null; then exit 1; fi
+  grep -qx 'Test only.' .local/workspace/draft.md
+  ./run --headless -n --cmd 'set columns=145 lines=38' \
+    -c 'luafile ../../tests/check.lua'
+)
