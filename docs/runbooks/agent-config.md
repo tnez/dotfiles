@@ -3,7 +3,7 @@
 ## Outcome and ownership
 
 A configured machine has regular shared instruction files, the declared Pi
-three-model cycle at high reasoning, personal keybindings, and a usable KB root.
+model cycle at high reasoning, personal keybindings, and a usable KB root.
 A repo checkout or correct symlink is not proof of that end state.
 
 `./agent-config` is a focused executable runbook for macOS and Omarchy. It is
@@ -17,7 +17,7 @@ The runbook writes only:
   of `agents/AGENTS.md`. These are whole-file instruction declarations; a
   differing existing file requires an explicit choice to restore the declaration.
 - `~/.pi/agent/settings.json`: merge keys declared in `pi/preferences.json`.
-  Merge the three per-model thinking entries without removing other models.
+  Merge declared per-model thinking entries without removing other models.
   Enable codemode without discarding unrelated tool choices.
 - `~/.pi/agent/keybindings.json`: merge declared action mappings from
   `pi/dot-pi/agent/keybindings.json`, preserving unrelated actions.
@@ -129,11 +129,11 @@ files updated; the runbook stops and reports partial work instead of attempting
 a destructive automatic rollback. Inspect the backup before retrying.
 
 Run `./agent-config check` afterward. In Pi run `/reload`, then use a fresh
-session to verify Sol 6.2/high startup and Ctrl+P cycling Astra 6.3 → Luna →
-Sol 6.2 at high reasoning. Resumed sessions and CLI/project overrides can retain
-different selections. Confirm instruction discovery and actual KB reads, not
-just readable files. Never grant project trust or make paid model calls merely
-to pass setup.
+session to verify the startup model, reasoning level, and Ctrl+P cycle declared
+in [`pi/README.md`](../../pi/README.md#declared-end-state). Resumed sessions and
+CLI/project overrides can retain different selections. Confirm instruction
+discovery and actual KB reads, not just readable files. Never grant project
+trust or make paid model calls merely to pass setup.
 Native macOS environment inheritance and interactive key behavior require native
 smoke checks; fixture tests do not prove them.
 

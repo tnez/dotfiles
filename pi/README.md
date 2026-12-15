@@ -7,9 +7,10 @@ linking the repo or leaving preferences unapplied. Use the focused
 [`agent-config` runbook](../docs/runbooks/agent-config.md) for approved writes.
 `preferences.json` is a partial declaration, not a complete `settings.json`.
 
-- Startup: `openai/gpt-6.2-sol`, high reasoning.
+- Startup: `openai/gpt-6.3-astra`, high reasoning.
 - Ctrl+P cycle order: `openai/gpt-6.3-astra:high`,
-  `openai/gpt-6-luna:high`, `openai/gpt-6.2-sol:high`.
+  `openai/gpt-6-luna:high`, `google-ai-ultra/gemini-4-neon:high`,
+  `openai/gpt-6.2-sol:high`.
 - Per-model thinking levels: high for each exact provider/model ID above.
 - Install telemetry off; quiet startup on; session tree filter `no-tools`.
 - Add `+codemode` to the existing tool selection, preserving other tool choices.
@@ -18,9 +19,7 @@ linking the repo or leaving preferences unapplied. Use the focused
 
 Use upstream retry, compaction, codemode mode and resource-discovery defaults.
 Do not normalize existing unrelated settings to those defaults.
-The lineup uses Sol 6.2 for everyday work, Luna for focused tasks, and Astra 6.3
-for demanding work. High reasoning is an explicit preference, not Pi's medium
-default.
+High reasoning is an explicit preference, not Pi's medium default.
 Verify exact IDs with `pi --offline --list-models` before approved activation;
 missing models require review, not an invented replacement. Catalog presence
 does not prove successful provider authentication or a live model request.
@@ -76,9 +75,10 @@ cannot recreate links. Disable those verified hooks before live migration.
 
 After approved writes, `/reload` refreshes instructions, keybindings and tools.
 Start a fresh session to verify startup model and effort: resumed sessions keep
-their saved selection. Check Ctrl+P traverses exactly the three models at high
-reasoning, and confirm instruction discovery and actual KB reads. CLI options,
-custom agent directories and trusted project settings can override user config;
+their saved selection. Starting on Astra 6.3, check that Ctrl+P visits Luna,
+Gemini 4 Neon, Sol 6.2, then Astra 6.3 again, all at high reasoning. Confirm
+instruction discovery and actual KB reads. CLI options, custom agent
+directories and trusted project settings can override user config;
 inspect those rather than granting trust or editing project files automatically.
 
 Settings, auth, sessions, caches, installed packages and all unrelated skills

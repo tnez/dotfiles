@@ -65,7 +65,9 @@ class AgentConfig(unittest.TestCase):
         self.settings.write_text(json.dumps({
             'theme': 'keep-local', 'packages': ['keep-package'],
             'defaultModel': 'old',
-            'modelThinkingLevels': {'other/model': 'low'},
+            'modelThinkingLevels': {
+                'other/model': 'low', 'openai/gpt-6.2-astra': 'high',
+            },
             'defaultTools': ['read', 'bash', '-codemode'],
         }))
         self.auth = self.home / '.pi/agent/auth.json'
@@ -98,16 +100,22 @@ class AgentConfig(unittest.TestCase):
         settings = json.loads(self.settings.read_text())
         self.assertEqual(settings['theme'], 'keep-local')
         self.assertEqual(settings['packages'], ['keep-package'])
-        self.assertEqual(settings['defaultModel'], 'gpt-6.2-sol')
+        self.assertEqual(settings['defaultModel'], 'gpt-6.3-astra')
         self.assertEqual(settings['defaultThinkingLevel'], 'high')
         self.assertEqual(settings['enabledModels'], [
             'openai/gpt-6.3-astra:high', 'openai/gpt-6-luna:high',
+            'google-ai-ultra/gemini-4-neon:high',
             'openai/gpt-6.2-sol:high'])
         for model in ('gpt-6.3-astra', 'gpt-6-luna', 'gpt-6.2-sol'):
             self.assertEqual(
                 settings['modelThinkingLevels'][f'openai/{model}'], 'high')
+        self.assertEqual(
+            settings['modelThinkingLevels'][
+                'google-ai-ultra/gemini-4-neon'], 'high')
         self.assertEqual(settings['modelThinkingLevels']['other/model'],
                          'low')
+        self.assertEqual(
+            settings['modelThinkingLevels']['openai/gpt-6.2-astra'], 'high')
         self.assertEqual(settings['defaultTools'],
                          ['read', 'bash', '+codemode'])
         self.assertEqual(stat.S_IMODE(self.settings.stat().st_mode), 0o640)
@@ -198,7 +206,7 @@ class AgentConfig(unittest.TestCase):
         self.settings.write_text('{"theme":"keep-local"}')
         self.assertEqual(self.apply(), 0, self.output.getvalue())
         settings = json.loads(self.settings.read_text())
-        self.assertEqual(settings['defaultModel'], 'gpt-6.2-sol')
+        self.assertEqual(settings['defaultModel'], 'gpt-6.3-astra')
         self.assertEqual(settings['theme'], 'keep-local')
 
     def test_primary_kb_and_platform_guards(self):

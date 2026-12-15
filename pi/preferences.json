@@ -1,16 +1,18 @@
 {
   "defaultProvider": "openai",
-  "defaultModel": "gpt-6.2-sol",
+  "defaultModel": "gpt-6.3-astra",
   "defaultThinkingLevel": "high",
   "enabledModels": [
     "openai/gpt-6.3-astra:high",
     "openai/gpt-6-luna:high",
+    "google-ai-ultra/gemini-4-neon:high",
     "openai/gpt-6.2-sol:high"
   ],
   "modelThinkingLevels": {
     "openai/gpt-6.3-astra": "high",
     "openai/gpt-6-luna": "high",
-    "openai/gpt-6.2-sol": "high"
+    "openai/gpt-6.2-sol": "high",
+    "google-ai-ultra/gemini-4-neon": "high"
   },
   "enableInstallTelemetry": false,
   "quietStartup": true,
