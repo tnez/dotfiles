@@ -9,9 +9,17 @@ if [ ! -x "$state/nvim-macos-arm64/bin/nvim" ]; then
 fi
 cd "$state/workspace"
 
+# Allow a Rex pane to hand off focus without inheriting the shell PATH.
+rex_bin=
+if [ -n "${REX_BLOCK:-}" ]; then
+  rex_bin=$(command -v rex || :)
+fi
+
 # Do not inherit another Neovim's server, runtime or XDG directories.
 exec env -i HOME="$state/home" PATH=/usr/bin:/bin \
   TERM="${TERM:-xterm-256color}" COLORTERM="${COLORTERM:-}" \
+  REX_BLOCK="${REX_BLOCK:-}" REX_SERVER="${REX_SERVER:-}" \
+  NVIM_NEXT_REX="$rex_bin" \
   LANG="${LANG:-en_US.UTF-8}" NVIM_APPNAME=nvim-next \
   XDG_CONFIG_HOME="$lab/config" XDG_CONFIG_DIRS="$state/home/config" \
   XDG_DATA_HOME="$state/data" XDG_DATA_DIRS="$state/home/data" \

@@ -13,10 +13,12 @@ if outline and not vim.t.tour then
   local function toggle_outline()
     require('page').outline(outline)
   end
-  vim.keymap.set('n', 'gO', toggle_outline, {
-    buffer = true,
-    desc = 'Toggle document outline',
-  })
+  for _, key in ipairs({ 'gO', '<leader>o' }) do
+    vim.keymap.set('n', key, toggle_outline, {
+      buffer = true,
+      desc = 'Toggle document outline',
+    })
+  end
 end
 opt.formatoptions:remove({ 't', 'a' })
 

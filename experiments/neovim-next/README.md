@@ -15,6 +15,7 @@ curl -fL https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-macos-a
   -o inputs/nvim-macos-arm64.tar.gz
 git clone https://github.com/folke/tokyonight.nvim inputs/tokyonight.nvim
 git clone https://github.com/rose-pine/neovim inputs/rose-pine
+git clone https://github.com/folke/which-key.nvim inputs/which-key.nvim
 ./prepare
 ./run
 ```
@@ -42,3 +43,17 @@ Use `j` / `k` for display lines, counts for logical lines and `kj` to return
 to Normal mode. Jump between headings with `[[` / `]]`. Toggle the native
 outline with `gO`, Enter to jump, `q` inside the outline to close it. The
 outline moves below the text in terminals narrower than 100 columns.
+
+## Keys and panes
+
+In Normal mode pause after Space, `g`, `[` or `]` for which-key hints.
+Space ? shows bindings. Space p toggles page width and Space o toggles
+the Markdown outline.
+
+Ctrl-H/J/K/L moves left/down/up/right within Neovim. In a native Rex
+pane, the launcher passes the resolved CLI path, server and block ID.
+At an editor edge the same keys ask Rex to focus the next pane without
+starting a server. Elsewhere they stop at the edge. No multiplexer is
+required. To verify in Rex, use the [Rex bindings](../../rex/AGENT.md#keys)
+and try Ctrl-L twice from the left of a Neovim vertical split with another
+Rex pane to the right. Follow with Ctrl-H twice to return.

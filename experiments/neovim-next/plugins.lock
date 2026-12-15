@@ -1,2 +1,3 @@
 tokyonight.nvim 775f82f08a3d1fb55a37fc6d3a4ab10cd7ed8a10 lua colors autoload LICENSE
 rose-pine 42f0724e0bca9f57f0bcfa688787c37b8d4befe8 lua colors license
+which-key.nvim 1f8d414f61e0b05958c342df9b6a4c89ce268766 lua plugin doc LICENSE
