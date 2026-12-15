@@ -129,7 +129,7 @@ files updated; the runbook stops and reports partial work instead of attempting
 a destructive automatic rollback. Inspect the backup before retrying.
 
 Run `./agent-config check` afterward. In Pi run `/reload`, then use a fresh
-session to verify Sol 6.2/high startup and Ctrl+P cycling Astra 6.2 → Luna →
+session to verify Sol 6.2/high startup and Ctrl+P cycling Astra 6.3 → Luna →
 Sol 6.2 at high reasoning. Resumed sessions and CLI/project overrides can retain
 different selections. Confirm instruction discovery and actual KB reads, not
 just readable files. Never grant project trust or make paid model calls merely

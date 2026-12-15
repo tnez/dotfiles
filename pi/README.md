@@ -8,7 +8,7 @@ linking the repo or leaving preferences unapplied. Use the focused
 `preferences.json` is a partial declaration, not a complete `settings.json`.
 
 - Startup: `openai/gpt-6.2-sol`, high reasoning.
-- Ctrl+P cycle order: `openai/gpt-6.2-astra:high`,
+- Ctrl+P cycle order: `openai/gpt-6.3-astra:high`,
   `openai/gpt-6-luna:high`, `openai/gpt-6.2-sol:high`.
 - Per-model thinking levels: high for each exact provider/model ID above.
 - Install telemetry off; quiet startup on; session tree filter `no-tools`.
@@ -18,7 +18,7 @@ linking the repo or leaving preferences unapplied. Use the focused
 
 Use upstream retry, compaction, codemode mode and resource-discovery defaults.
 Do not normalize existing unrelated settings to those defaults.
-The lineup uses Sol 6.2 for everyday work, Luna for focused tasks, and Astra 6.2
+The lineup uses Sol 6.2 for everyday work, Luna for focused tasks, and Astra 6.3
 for demanding work. High reasoning is an explicit preference, not Pi's medium
 default.
 Verify exact IDs with `pi --offline --list-models` before approved activation;

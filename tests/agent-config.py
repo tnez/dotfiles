@@ -101,9 +101,9 @@ class AgentConfig(unittest.TestCase):
         self.assertEqual(settings['defaultModel'], 'gpt-6.2-sol')
         self.assertEqual(settings['defaultThinkingLevel'], 'high')
         self.assertEqual(settings['enabledModels'], [
-            'openai/gpt-6.2-astra:high', 'openai/gpt-6-luna:high',
+            'openai/gpt-6.3-astra:high', 'openai/gpt-6-luna:high',
             'openai/gpt-6.2-sol:high'])
-        for model in ('gpt-6.2-astra', 'gpt-6-luna', 'gpt-6.2-sol'):
+        for model in ('gpt-6.3-astra', 'gpt-6-luna', 'gpt-6.2-sol'):
             self.assertEqual(
                 settings['modelThinkingLevels'][f'openai/{model}'], 'high')
         self.assertEqual(settings['modelThinkingLevels']['other/model'],

@@ -3,12 +3,12 @@
   "defaultModel": "gpt-6.2-sol",
   "defaultThinkingLevel": "high",
   "enabledModels": [
-    "openai/gpt-6.2-astra:high",
+    "openai/gpt-6.3-astra:high",
     "openai/gpt-6-luna:high",
     "openai/gpt-6.2-sol:high"
   ],
   "modelThinkingLevels": {
-    "openai/gpt-6.2-astra": "high",
+    "openai/gpt-6.3-astra": "high",
     "openai/gpt-6-luna": "high",
     "openai/gpt-6.2-sol": "high"
   },

@@ -13,8 +13,8 @@ Feature: Materialized agent configuration
     And the primary checkout and host checks are healthy
     When I apply agent configuration
     Then shared instructions are regular files for home, Codex and Pi
-    And Pi starts fresh sessions with Sol 6.1 at high reasoning
-    And its quick model cycle is Astra, Luna and Sol 6.1 at high reasoning
+    And Pi starts fresh sessions with Sol 6.2 at high reasoning
+    And its quick model cycle is Astra 6.3, Luna and Sol 6.2 at high reasoning
     And declared navigation keybindings are available
     And unrelated settings, themes, credentials, sessions and skills survive
     And applying the same declaration again leaves matching files unchanged
