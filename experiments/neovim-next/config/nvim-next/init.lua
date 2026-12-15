@@ -3,6 +3,7 @@ vim.opt.scrolloff = 5
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 vim.opt.confirm = true
+vim.keymap.set('i', 'kj', '<Esc>', { desc = 'Return to Normal mode' })
 vim.opt.laststatus = 3
 vim.opt.fillchars:append({ eob = ' ', vert = ' ' })
 
@@ -16,3 +17,4 @@ vim.api.nvim_create_autocmd('OptionSet', {
   callback = theme,
 })
 vim.api.nvim_create_autocmd('VimEnter', { callback = theme })
+require('page')

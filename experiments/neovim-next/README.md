@@ -33,3 +33,12 @@ the working directory is inside the checkout. Keep secrets out. Inputs and
 `.local/` are ignored, not backed up. To rebuild, quit the experiment and
 move the entire existing `.local/` to a safe location first. Keep drafts
 before cleaning the checkout. Normal `nvim` is unaffected.
+
+## Writing and reading
+
+Markdown opens in an approximately 80-column window. `:Page` toggles full
+width without reflowing the document. Extra editor splits disable centering.
+Use `j` / `k` for display lines, counts for logical lines and `kj` to return
+to Normal mode. Jump between headings with `[[` / `]]`. Toggle the native
+outline with `gO`, Enter to jump, `q` inside the outline to close it. The
+outline moves below the text in terminals narrower than 100 columns.

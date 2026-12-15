@@ -1,3 +1,11 @@
+local function wait_for(predicate, description)
+  assert(vim.wait(1500, predicate, 10), description)
+end
+
+local function keys(input)
+  vim.api.nvim_feedkeys(vim.keycode(input), 'xt', false)
+end
+
 local function check()
   assert(vim.version().major == 0 and vim.version().minor == 13)
   assert(vim.env.NVIM_APPNAME == 'nvim-next')
@@ -10,6 +18,36 @@ local function check()
   assert(vim.g.colors_name == 'rose-pine')
   vim.o.background = 'dark'
   assert(vim.g.colors_name == 'tokyonight-storm')
+
+  local fn = vim.fn
+  assert(vim.wo.spell and vim.wo.wrap and vim.wo.linebreak)
+  assert(vim.bo.textwidth == 0 and not vim.bo.formatoptions:find('[ta]'))
+  assert(fn.winwidth(0) == 80)
+  vim.cmd.Page()
+  assert(fn.winwidth(0) == 145)
+  vim.cmd.Page()
+  keys('gg]]')
+  assert(fn.getline('.') == '## My working theory')
+  keys('gO')
+  wait_for(function()
+    return vim.bo.filetype == 'qf' and fn.winwidth(0) == 32
+  end, 'outline sidebar')
+  vim.o.columns = 72
+  vim.cmd('doautocmd VimResized')
+  wait_for(function()
+    return fn.winwidth(0) == 72
+  end, 'narrow outline')
+  keys('q')
+  vim.o.columns = 145
+  vim.cmd('doautocmd VimResized')
+  wait_for(function()
+    return fn.winwidth(0) == 80
+  end, 'recenter after closing outline')
+
+  local before = fn.readfile('draft.md')
+  keys('GoUnfinished sentencekj')
+  assert(fn.getline('.') == 'Unfinished sentence' and vim.bo.modified)
+  assert(vim.deep_equal(before, fn.readfile('draft.md')))
   assert(vim.v.errmsg == '', vim.v.errmsg)
 end
 
