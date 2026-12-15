@@ -35,5 +35,11 @@ done < plugins.lock
 
 mkdir "$temp/home" "$temp/workspace"
 cp examples/draft.md "$temp/workspace/"
+# Only the three files demonstrated by the tour, never the whole checkout.
+for file in nvim/README.md nvim/dot-config/nvim/lua/plugins/git.lua \
+            tests/nvim-diffview.py; do
+  mkdir -p "$temp/workspace/$(dirname "$file")"
+  cp "../../$file" "$temp/workspace/$file"
+done
 mkdir .local
 mv "$temp"/* .local/

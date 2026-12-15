@@ -29,6 +29,10 @@ for key, direction in pairs({ h = 'left', j = 'down', k = 'up', l = 'right' }) d
 end
 
 map('n', '<leader>p', '<Cmd>Page<CR>', { desc = 'Toggle page width (:Page)' })
+map('n', '<leader>t', '<Cmd>Tour<CR>', { desc = 'Start guided tour (:Tour)' })
+map('n', '<leader>h', '<Cmd>TourNote<CR>', {
+  desc = 'Hover over tour stop (:TourNote)',
+})
 map('n', '<leader>?', function()
   require('which-key').show()
 end, { desc = 'Show key bindings' })

@@ -19,3 +19,4 @@ vim.api.nvim_create_autocmd('OptionSet', {
 vim.api.nvim_create_autocmd('VimEnter', { callback = theme })
 require('page')
 require('keys')
+require('tour')

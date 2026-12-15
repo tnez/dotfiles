@@ -57,3 +57,16 @@ starting a server. Elsewhere they stop at the edge. No multiplexer is
 required. To verify in Rex, use the [Rex bindings](../../rex/AGENT.md#keys)
 and try Ctrl-L twice from the left of a Neovim vertical split with another
 Rex pane to the right. Follow with Ctrl-H twice to return.
+
+## A guided detour: the missing paragraph
+
+Leave a sentence unsaved. Space t (`:Tour`) opens a separate tab with
+an annotated location list. Follow `]l` and `[l` from the review guide
+through the key binding to the regression test. Use Space h (`:TourNote`)
+to preview the current stop or the selected list row. Move to dismiss the
+note. `:tabclose` returns you to the draft and its own outline.
+
+This is a fixed lesson, not a running agent or a live Git review. Preparation
+copies the three referenced files from this checkout. Stops are located by
+text when the tour opens; do not edit these snapshots during the exercise.
+No plugin or model is needed to render a note.
