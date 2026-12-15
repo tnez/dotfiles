@@ -22,6 +22,8 @@ KEYTIMEOUT=10
 bindkey -M viins 'kj' vi-cmd-mode
 
 alias cls='clear'
+alias dottie="docker --context orbstack exec -it -u hermes -w /workspace \
+dottie /opt/hermes/bin/hermes --cli"
 alias g='git'
 alias gs='git status'
 alias lg='lazygit'

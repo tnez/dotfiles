@@ -56,7 +56,7 @@ if ! command -v zsh >/dev/null 2>&1; then
 fi
 # shellcheck disable=SC2016
 env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -f -ic \
-  'source "$1"; test "$MISE_TEST_ACTIVE" = 1; alias lg' \
+  'source "$1"; test "$MISE_TEST_ACTIVE" = 1 && alias lg && alias dottie' \
   shell-test "$ROOT/zsh/dot-zshrc" > "$TEMP/zsh.log" 2>&1
 grep -qx 'activate zsh' "$HOME/mise.log"
 test ! -e "$HOME/legacy-manager-called"
