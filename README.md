@@ -41,6 +41,9 @@ Stow links make primary-checkout edits live, even without running apply.
 - Yazi preferences and a Shift+T preview-toggle binding for both platforms.
   Only its two configuration files are Stow-owned; plugins and package state
   remain machine-local. See [Yazi guidance](yazi/AGENT.md).
+- [GitHub dashboard](gh-dash/AGENT.md) for both platforms. Run `gh dash` for
+  review requests, work in flight and recent merges. The extension and GitHub
+  login stay machine-local.
 - Git preferences and the XDG tmux user entrypoint for both platforms. Tmux
   loads Omarchy's shipped defaults first, preserving its terminal/status setup;
   shared `prefix+-` and `prefix+/` splits complement its `h` split, while

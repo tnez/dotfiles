@@ -1,0 +1,35 @@
+# Keep the same queues no matter which repo launched the tmux window.
+smartFilteringAtLaunch: false
+
+prSections:
+  - title: Review
+    filters: is:open review-requested:@me
+  - title: In flight
+    filters: is:open org:tnezdev
+  # A subset of In flight, not a claim that all merge gates have passed.
+  - title: Approved
+    filters: is:open org:tnezdev review:approved
+  - title: Landed
+    filters: 'is:merged org:tnezdev merged:>={{ nowModify "-7d" }}'
+
+issuesSections:
+  - title: Assigned
+    filters: is:open assignee:@me
+  - title: Milestones
+    filters: is:open org:tnezdev milestone:*
+  - title: Open
+    filters: is:open org:tnezdev
+
+notificationsSections:
+  - title: Mentions
+    filters: is:unread reason:mention
+  - title: Threads
+    filters: is:unread reason:participating
+  - title: Unread
+    filters: is:unread
+
+defaults:
+  refetchIntervalMinutes: 5
+  preview:
+    open: false
+    width: 0.5
