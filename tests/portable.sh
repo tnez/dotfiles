@@ -7,14 +7,16 @@ REPO_ROOT=$ROOT
 # shellcheck source=../lib/dotfiles/modules.sh
 . "$ROOT/lib/dotfiles/modules.sh"
 selected=$(list_modules omarchy | cut -d '|' -f 1 | paste -sd ' ' -)
-test "$selected" = 'agents cliamp codex dev git omarchy pi tmux yazi'
+test "$selected" = 'agents cliamp codex dev gh-dash git omarchy pi tmux yazi'
 for platform in darwin omarchy; do
+  list_modules "$platform" | grep '^gh-dash|no-folding|darwin omarchy|' \
+    >/dev/null
   list_modules "$platform" | grep '^yazi|no-folding|darwin omarchy|' \
     >/dev/null
   list_modules "$platform" | grep '^dev|no-folding|darwin omarchy|' \
     >/dev/null
 done
-printf 'ok - Yazi/dev are shared; Omarchy excludes macOS shells and Neovim\n'
+printf 'ok - shared modules selected; Omarchy excludes macOS shells and Neovim\n'
 python3 - "$ROOT" <<'PY'
 import json
 import os
@@ -40,6 +42,7 @@ with tempfile.TemporaryDirectory(prefix='dotfiles-portable-') as temp:
                  '.agents/skills/dottie/SKILL.md', '.config/nvim-local/file',
                  '.config/herdr/config.toml', '.config/cliamp/config.toml',
                  '.config/cliamp/profiles/mux/history.toml',
+                 '.config/gh-dash/local.yml',
                  '.config/yazi/package.toml',
                  '.config/yazi/plugins/toggle-pane.yazi/main.lua')
     for relative in unmanaged:
@@ -51,7 +54,7 @@ with tempfile.TemporaryDirectory(prefix='dotfiles-portable-') as temp:
         args = ['stow', '--dir=' + str(repo), '--target=' + str(home),
                 '--dotfiles', '--ignore=^(AGENT[.]md|README.*|[.]gitignore|'
                 'knowledge-base-skill-adapter)$', action]
-        if package in ('agents', 'codex', 'dev', 'pi', 'yazi'):
+        if package in ('agents', 'codex', 'dev', 'gh-dash', 'pi', 'yazi'):
             args.append('--no-folding')
         result = subprocess.run(args + [package], env=environment,
                                 capture_output=True, text=True)
@@ -63,6 +66,13 @@ with tempfile.TemporaryDirectory(prefix='dotfiles-portable-') as temp:
     stow('bash', '--simulate', success=False)
     assert conflict.read_text() == 'keep me\n'
     conflict.unlink()
+    dash = home / '.config/gh-dash/config.yml'
+    dash.write_text('keep my dashboard\n')
+    stow('gh-dash', '--simulate', success=False)
+    assert dash.read_text() == 'keep my dashboard\n'
+    dash.unlink()
+    stow('gh-dash', '--stow')
+    assert dash.is_symlink() and not dash.parent.is_symlink()
     yazi_keymap = home / '.config/yazi/keymap.toml'
     yazi_keymap.write_text('keep my keymap\n')
     stow('yazi', '--simulate', success=False)
@@ -133,6 +143,7 @@ with tempfile.TemporaryDirectory(prefix='dotfiles-portable-') as temp:
     for relative in unmanaged:
         assert (home / relative).read_text() == 'unmanaged\n'
     assert not (home / '.pi/agent/AGENTS.md').is_symlink()
+    assert not dash.exists() and not dash.is_symlink()
     assert not yazi_keymap.exists() and not yazi_keymap.is_symlink()
     assert not (home / '.config/yazi/yazi.toml').exists()
     print('ok - unstow preserves unmanaged state, Dottie and retired configs')
