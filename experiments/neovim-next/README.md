@@ -1,6 +1,7 @@
 # Neovim Next
 
-An opt-in macOS arm64 experiment, not a dotfiles module. No Stow, package
+The [daily macOS profile](../../nvim/README.md) now uses the writing setup.
+This remains an opt-in macOS arm64 demo, not a dotfiles module. No Stow, package
 manager, project trust or agent session is required. Run these commands
 from `experiments/neovim-next` in a trusted checkout.
 
@@ -67,6 +68,6 @@ to preview the current stop or the selected list row. Move to dismiss the
 note. `:tabclose` returns you to the draft and its own outline.
 
 This is a fixed lesson, not a running agent or a live Git review. Preparation
-copies the three referenced files from this checkout. Stops are located by
+copies the three legacy Diffview fixtures from `examples/`. Stops are located by
 text when the tour opens; do not edit these snapshots during the exercise.
 No plugin or model is needed to render a note.

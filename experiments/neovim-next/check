@@ -7,8 +7,6 @@ plugins=${2:-$PWD/inputs}
 temp=$(mktemp -d)
 trap 'rm -rf "$temp"' EXIT
 mkdir -p "$temp/experiments/neovim-next"
-ln -s "$PWD/../../nvim" "$temp/nvim"
-ln -s "$PWD/../../tests" "$temp/tests"
 cp -R prepare run plugins.lock config examples tests \
   "$temp/experiments/neovim-next/"
 (

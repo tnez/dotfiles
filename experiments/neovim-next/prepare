@@ -39,7 +39,7 @@ cp examples/draft.md "$temp/workspace/"
 for file in nvim/README.md nvim/dot-config/nvim/lua/plugins/git.lua \
             tests/nvim-diffview.py; do
   mkdir -p "$temp/workspace/$(dirname "$file")"
-  cp "../../$file" "$temp/workspace/$file"
+  cp "examples/$file" "$temp/workspace/$file"
 done
 mkdir .local
 mv "$temp"/* .local/

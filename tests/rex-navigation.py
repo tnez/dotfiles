@@ -2,16 +2,11 @@
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess as sp
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[1]
-PLUGIN = Path(os.getenv('SMART_SPLITS_PATH',
-                        Path.home() / '.local/share/nvim/lazy/smart-splits.nvim'))
-if not (PLUGIN / 'lua/smart-splits/init.lua').is_file():
-    raise SystemExit('BLOCKED: set SMART_SPLITS_PATH to an installed checkout')
+from nvim import ROOT, prepare_editor
 
 
 def wait(predicate, description):
@@ -28,17 +23,7 @@ with tempfile.TemporaryDirectory(dir='/tmp', prefix='rex-nav-') as tmp:
     sock = str(home / 'rex.sock')
     env = dict(PATH=os.environ['PATH'], HOME=tmp, SHELL='/bin/sh',
                TERM='xterm-256color', REX_SERVER=sock)
-    init = home / 'test.lua'
-    spec = ROOT / 'nvim/dot-config/nvim/lua/plugins/editor.lua'
-    init.write_text(f'''
-vim.opt.rtp:prepend({json.dumps(str(PLUGIN))})
-for _, spec in ipairs(dofile({json.dumps(str(spec))})) do
-  if spec[1] == 'mrjones2014/smart-splits.nvim' then
-    require('smart-splits').setup(spec.opts)
-    for _, key in ipairs(spec.keys) do vim.keymap.set('n', key[1], key[2]) end
-  end
-end
-''')
+    binary = prepare_editor(home)
 
     def rex(*args):
         return sp.check_output(['rex', '--autostart=false', '-S', sock, *args],
@@ -67,7 +52,7 @@ end
                                              ('split', 'below', 'j', 'k')]:
             rpc = str(home / layout)
             sid = rex('new', '--shell=none', '--env', 'REX_SERVER=' + sock,
-                      '--', shutil.which('nvim'), '-i', 'NONE', '-u', str(init),
+                      '--', binary, '-i', 'NONE',
                       '--listen', rpc, '-c', layout, '-c', 'wincmd ' + back)
 
             def focused():
@@ -77,7 +62,7 @@ end
             def win():
                 if not Path(rpc).is_socket():
                     return ''
-                return sp.check_output(['nvim', '--server', rpc, '--remote-expr',
+                return sp.check_output([binary, '--server', rpc, '--remote-expr',
                                         'winnr()'], env=env, text=True, timeout=3).strip()
 
             def key(letter):

@@ -85,14 +85,15 @@ popup on reload. `prefix+]` remains available for paste. Removing old popup
 bindings from the source does not unbind them in existing servers; handle any
 live cleanup separately with explicit approval, without restarting sessions.
 
-On both hosts, `C-h/j/k/l` uses smart-splits: forward keys into marked Neovim
-panes, otherwise select a tmux pane. Omarchy's companion LazyVim plugin spec is
-owned by the omarchy package; activate it before reloading these tmux bindings.
-Navigation is normal-mode in Neovim; other applications lose their native
-`C-h/j/k/l` actions inside tmux, as on macOS. Omarchy's Control-Alt arrow pane
-navigation remains available. Keep resizing host-specific: macOS retains its
-Alt+h/j/k/l smart-splits resizing, but those chords conflict with Omarchy desktop
-shortcuts. Do not port them or add other Alt bindings without a new review.
+On both hosts, `C-h/j/k/l` forwards keys into marked Neovim panes and
+otherwise selects a tmux pane. Omarchy's LazyVim smart-splits plugin marks
+Neovim panes; activate it before reloading these tmux bindings. The minimal
+macOS profile does not set that marker: tmux owns those keys, and
+`Ctrl-W h/j/k/l` moves between editor splits. Outside tmux, the macOS
+profile handles navigation directly with Rex. Omarchy's Control-Alt arrow
+pane navigation remains available. macOS Alt+h/j/k/l resizes tmux panes;
+those chords conflict with Omarchy desktop shortcuts. Do not port them
+or add other Alt bindings without a new review.
 Omarchy keeps its stock resize keys and existing LazyVim behavior. The overlay
 sets no forced shell or PATH and adds no clipboard commands.
 

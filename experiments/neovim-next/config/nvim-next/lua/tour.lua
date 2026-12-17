@@ -8,8 +8,8 @@ local stops = {
       '**Saved is not committed.** The review ends at `HEAD`.',
       'A paragraph can be on disk and still be absent here.',
       '',
-      '**Where to look:** plain `:DiffviewOpen` in the daily',
-      'editor shows local changes. This demo uses copies.',
+      '**In the old profile:** plain `:DiffviewOpen` showed',
+      'local changes. This demo uses copies.',
     },
   },
   {

@@ -31,7 +31,7 @@ Press **Ctrl-Space**, release, then press:
 Without a prefix, **Ctrl-H/J/K/L** focus left/down/up/right. These replace
 shell editing shortcuts (e.g. Ctrl-L to clear). When the foreground process
 is Neovim, tmux or SSH, Rex sends the original key through instead. In a
-local Neovim normal-mode split, smart-splits moves within the editor first,
+local Neovim normal-mode split, the editor moves between windows first,
 then hands off to Rex at an edge. Inside tmux, tmux keeps that role; over
 plain SSH the remote application owns the keys. Prefix + arrow always moves
 between Rex panes. Option-H/J/K/L are unchanged.
@@ -107,7 +107,8 @@ the effective path first. Never adopt an existing regular config.
   from the canonical checkout. Once linked, run `rex config check` there on
   the server host and `rex config reload` when ready; no restart is needed.
 - Run `python3 tests/rex-navigation.py` to exercise all four keys on a private
-  Rex server with real Neovim splits. This does not drive the macOS GUI.
+  Rex server with the [daily Neovim profile](../nvim/README.md) and its
+  three installed packages. This does not drive the macOS GUI.
 - Run `lua tests/rex-browser.lua` from the repo root to check browser key
   routing with a fake terminal. Run `node tests/rex-hints.mjs` to exercise
   the embedded JavaScript with a fixture DOM. Manually check `f`, Esc,

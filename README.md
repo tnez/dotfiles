@@ -67,8 +67,8 @@ Stow links make primary-checkout edits live, even without running apply.
   [cliamp runbook](cliamp/AGENT.md), not whole-file Stow ownership of app settings.
   General music preferences, credentials and runtime state remain machine-local.
 - macOS shell/editor/tool preferences, Homebrew inventory, and the GUI environment
-  bridge. Neovim is deliberately preserved pending a separate review, including
-  its guarded Herdr navigation and CodeCompanion/Anthropic configuration.
+  bridge. [Neovim 0.13](nvim/README.md) uses native packages, Markdown page
+  layout and outline navigation, which-key, and native Rex pane handoff.
 
 Lazygit remains installed via Homebrew but uses upstream defaults. Its old file
 contained only UI toggles/bookkeeping, not an essential workflow. Several keys
