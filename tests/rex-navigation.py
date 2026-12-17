@@ -51,6 +51,18 @@ end
     try:
         wait(lambda: Path(sock).is_socket(), 'fixture server startup')
         assert json.loads(rex('api', 'call', 'server.status'))['pid'] == server.pid
+        bindings = json.loads(rex('keymap', '--json'))['bindings']
+
+        def leader(key):
+            return next(b.get('action') for b in bindings
+                        if b['keys'] == ['ctrl+space', key])
+
+        assert leader(',') == 'client.palette.toggle'
+        assert leader('space') == 'session.switch'
+        assert leader('s') == 'session.switch'
+        assert leader('ctrl+space') == 'pane.send_key'
+        print('ok - Rex palette and session picker sequences')
+
         for layout, split, forward, back in [('vsplit', 'right', 'l', 'h'),
                                              ('split', 'below', 'j', 'k')]:
             rpc = str(home / layout)

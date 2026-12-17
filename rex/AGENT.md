@@ -23,9 +23,9 @@ Press **Ctrl-Space**, release, then press:
 | `e` | Enter resize mode: `h/j/k/l` move the Rex divider left/down/up/right; Esc exits |
 | `v` | Enter Rex copy mode (also Cmd-Shift-C) |
 | `c` / `n` / `r` | New tab / next tab / rename tab |
-| `s` | Open the Rex session picker |
+| Space or `s` | Open the Rex session picker |
+| `,` | Open the command palette |
 | `q` | Reload Rex configuration |
-| Space | Open the command palette |
 | Ctrl-Space | Send a literal Ctrl-Space to the terminal |
 
 Without a prefix, **Ctrl-H/J/K/L** focus left/down/up/right. These replace
