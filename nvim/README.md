@@ -10,6 +10,10 @@ its separate LazyVim setup.
 
 - Insert mode: `kj` returns to Normal. Pause after Space, `g`, `[` or `]` for
   which-key hints. Space ? lists mappings.
+- In Normal mode, press `Space j` and type part of any visible word. Press
+  its Flash label to jump, or Enter for the current match. Esc cancels and
+  Ctrl-O jumps back. Only the current window participates; native search
+  and character motions are unchanged.
 - Markdown: Space p or `:Page` toggles the centered 80-column view without
   reformatting. Extra splits disable centering. Use `j` and `k` for display
   lines, counts for logical lines, and `[[` / `]]` for headings.
@@ -30,7 +34,7 @@ project override or a dotfiles-managed mise manifest.
 Stow owns `~/.config/nvim` via [the macOS package](dot-config/nvim).
 Existing directory links pick up edits on the next launch. On a new host,
 follow the [dotfiles setup](../README.md) first. On first launch, review
-the native `vim.pack` install prompt for the three GitHub plugins. Git
+the native `vim.pack` install prompt for the pinned GitHub plugins. Git
 and network access are needed for missing packages. Installed packages
 live under the Neovim data directory in `site/pack/core/opt`, not in Lazy.
 Review `:packupdate` changes and the generated `nvim-pack-lock.json` together;

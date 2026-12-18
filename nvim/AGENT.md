@@ -11,6 +11,9 @@ working directory and standard data paths. Omarchy's LazyVim is separate.
 The [README](README.md) covers Neovim 0.13, native packages, keys and recovery.
 Homebrew remains in the macOS inventory; respect machine-local mise choices.
 
+Keep Flash opt-in via Normal-mode `Space j` in the current window only.
+Leave native search and character motions alone.
+
 Keep the daily profile minimal. The fixed tour, fixture snapshots and
 isolated launcher belong in `experiments/neovim-next`, not this package.
 Do not load legacy Lazy plugins or delete their checkouts, state or

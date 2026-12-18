@@ -108,7 +108,7 @@ the effective path first. Never adopt an existing regular config.
   the server host and `rex config reload` when ready; no restart is needed.
 - Run `python3 tests/rex-navigation.py` to exercise all four keys on a private
   Rex server with the [daily Neovim profile](../nvim/README.md) and its
-  three installed packages. This does not drive the macOS GUI.
+  pinned packages installed. This does not drive the macOS GUI.
 - Run `lua tests/rex-browser.lua` from the repo root to check browser key
   routing with a fake terminal. Run `node tests/rex-hints.mjs` to exercise
   the embedded JavaScript with a fixture DOM. Manually check `f`, Esc,

@@ -31,6 +31,18 @@ for key, direction in pairs({ h = 'left', j = 'down', k = 'up', l = 'right' }) d
   end, { desc = 'Focus ' .. direction .. ' (split or Rex)' })
 end
 
+local flash = require('flash')
+flash.setup({
+  search = { multi_window = false },
+  modes = {
+    char = { enabled = false },
+    search = { enabled = false },
+  },
+})
+map('n', '<leader>j', function()
+  flash.jump()
+end, { desc = 'Jump to visible text' })
+
 map('n', '<leader>p', '<Cmd>Page<CR>', { desc = 'Toggle page width (:Page)' })
 map('n', '<leader>?', function()
   require('which-key').show()

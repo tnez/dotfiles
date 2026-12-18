@@ -16,6 +16,7 @@ vim.pack.add({
   'https://github.com/folke/tokyonight.nvim',
   { src = 'https://github.com/rose-pine/neovim', name = 'rose-pine' },
   'https://github.com/folke/which-key.nvim',
+  'https://github.com/folke/flash.nvim',
 })
 
 -- Follow the terminal background instead of polling macOS.
