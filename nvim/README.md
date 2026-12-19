@@ -10,13 +10,21 @@ its separate LazyVim setup.
 
 - Insert mode: `kj` returns to Normal. Pause after Space, `g`, `[` or `]` for
   which-key hints. Space ? lists mappings.
-- In Normal mode, press `Space j` and type part of any visible word. Press
+- In Normal mode, press `g` then `Space` and type part of any visible word. Press
   its Flash label to jump, or Enter for the current match. Esc cancels and
   Ctrl-O jumps back. Only the current window participates; native search
   and character motions are unchanged.
 - Markdown: Space p or `:Page` toggles the centered 80-column view without
   reformatting. Extra splits disable centering. Use `j` and `k` for display
   lines, counts for logical lines, and `[[` / `]]` for headings.
+- In Markdown, press `Space r` in Normal mode to toggle between editing
+  (literal markup, the default) and reading. In reading view,
+  `[the guide](https://example.org)` displays as **the guide**. Press `Enter`
+  on the label to open the link. Elsewhere, including in editing view, `Enter`
+  moves down as usual. `gx` still works in both views.
+  Neovim also hides some formatting markers when reading.
+  Insert and Visual mode reveal the current line. This changes only the view,
+  not the file or page width.
 - Space o or `gO` toggles the native Markdown outline. Enter jumps, `q` closes.
   It moves below the document in narrow terminals.
 - Ctrl-H/J/K/L moves between splits and, at an edge, between native Rex panes.

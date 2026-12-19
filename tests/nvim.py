@@ -38,11 +38,13 @@ if __name__ == '__main__':
         work = home / 'work'
         work.mkdir()
         draft = work / 'real file.md'
-        draft.write_text('# Title\n\n## Next\n')
+        source = ('# Title\n\n## Next\n\n'
+                  'Read [the guide](https://example.org).\nMore prose.\n')
+        draft.write_text(source)
         env = dict(HOME=tmp, PATH=os.environ['PATH'], TERM='xterm-256color',
                    GIT_ALLOW_PROTOCOL='file')
         sp.run([binary, '--headless', '--cmd', 'set columns=145 lines=38',
                 '-c', 'luafile ' + str(ROOT / 'tests/nvim.lua'), draft.name],
                cwd=work, env=env, check=True, timeout=10)
-        assert draft.read_text() == '# Title\n\n## Next\n'
+        assert draft.read_text() == source
         print('ok - Neovim daily profile, real file, Markdown and themes')

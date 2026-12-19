@@ -39,7 +39,7 @@ flash.setup({
     search = { enabled = false },
   },
 })
-map('n', '<leader>j', function()
+map('n', 'g<Space>', function()
   flash.jump()
 end, { desc = 'Jump to visible text' })
 
